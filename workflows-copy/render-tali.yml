@@ -1,0 +1,156 @@
+# Render Tali Jalan Utama (02_tali_jalan_utama, 1563 frame @30fps, 1080x1920) di GitHub Actions.
+# Test = frame 660-678 (shot badai: salju + kabut putih).
+# Full = 12 job paralel, 131 frame per chunk (c12 122 frame). Output JPEG per chunk; stitch lokal + mux vo_final.mp3.
+# Audio: AUDIO.voice=wired ke public/audio/narasi.mp3 (vo_final TTS D) -- frame render tidak pakai audio; jangan double-mux bila remotion render mp4 penuh.
+# TIDAK ada mining/crypto - render video biasa (Remotion + Three.js). APA ADANYA sesuai kiriman Bos; DOF 0 di semua key takes.ts; GATE_WAIVERS hilang dari solids.ts kiriman (gates crash) -- lihat UPLOAD-PACK.md.
+name: Render Tali Jalan Utama KIT chunks
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = frame 660-678; full = 12 rentang paralel 1563 frame; stills = rentang bebas"
+        required: true
+        default: test
+        type: choice
+        options: [test, full, stills]
+      frames:
+        description: "mode stills: rentang frame, mis. 385-385"
+        required: false
+        default: "0-69"
+        type: string
+      scale:
+        description: "1 = 1080x1920; 1.3333 = 1440x2560"
+        required: true
+        default: "1"
+        type: choice
+        options: ["1", "1.3333"]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: inputs.mode == 'test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - run: npm ci --no-audit --no-fund
+      - name: Ensure Remotion browser
+        run: |
+          npx remotion browser ensure
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1)
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render test frames 660-678
+        env:
+          VIDEO: 02_tali_jalan_utama
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          node scripts/render-frames-kit.mjs out/kit/frames-test "660-678" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tali-test
+          path: out/kit/frames-test
+          retention-days: 5
+  stills:
+    if: inputs.mode == 'stills'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - run: npm ci --no-audit --no-fund
+      - name: Ensure Remotion browser
+        run: |
+          npx remotion browser ensure
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1)
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render stills frames
+        env:
+          VIDEO: 02_tali_jalan_utama
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          node scripts/render-frames-kit.mjs out/kit/frames-stills "${{ inputs.frames }}" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tali-stills
+          path: out/kit/frames-stills
+          retention-days: 5
+  render:
+    if: inputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: "c01"
+            range: "0-130"
+          - chunk: "c02"
+            range: "131-261"
+          - chunk: "c03"
+            range: "262-392"
+          - chunk: "c04"
+            range: "393-523"
+          - chunk: "c05"
+            range: "524-654"
+          - chunk: "c06"
+            range: "655-785"
+          - chunk: "c07"
+            range: "786-916"
+          - chunk: "c08"
+            range: "917-1047"
+          - chunk: "c09"
+            range: "1048-1178"
+          - chunk: "c10"
+            range: "1179-1309"
+          - chunk: "c11"
+            range: "1310-1440"
+          - chunk: "c12"
+            range: "1441-1562"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - run: npm ci --no-audit --no-fund
+      - name: Ensure Remotion browser
+        run: |
+          npx remotion browser ensure
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1)
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render chunk frames
+        env:
+          VIDEO: 02_tali_jalan_utama
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          node scripts/render-frames-kit.mjs out/kit/frames-${{ matrix.chunk }} "${{ matrix.range }}" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tali-${{ matrix.chunk }}
+          path: out/kit/frames-${{ matrix.chunk }}
+          retention-days: 5

@@ -1,0 +1,12 @@
+[hook] Dia mengikat tali sepanjang jalan utama, dan seluruh kota menyebutnya gila.
+[ikat] Empat puluh langkah, dari tiang lampu ke tiang lampu, sampai tepat di pintu apotek.
+[tawa] Para pemilik toko tertawa. "Ini jalan, bukan kandang sapi!"
+[denda] Polisi menilangnya. Wali kota menyuruh tali itu dipotong.
+[potong] Dipotong sekali, dia mengikatnya lagi. Dipotong dua kali, dia mengikatnya lagi. Dipotong tiga kali, dia tetap mengikatnya.
+[badai] Lalu tibalah malam tanggal tiga Januari. Salju turun begitu lebat sampai tangan sendiri pun tidak kelihatan.
+[trem] Sebuah trem mogok di tengah jalan. Tiga puluh penumpang di dalamnya tidak tahu mana depan, mana belakang.
+[tali] Seorang anak meraba pintu trem, menyentuh sesuatu yang kasar, dan menggenggamnya. Tali.
+[ikuti] Satu per satu mereka turun, tangan di tali, selangkah demi selangkah, sampai ke pintu apotek yang terang.
+[alasan] Dalam badai putih, mata tidak berguna. Tali itu seperti pegangan tangga di gelap: kamu tidak perlu melihat, cukup jangan lepaskan.
+[walikota] Orang terakhir yang ditemukan memegang tali itu adalah wali kota.
+[akhir] Besok paginya, dialah yang mengikat simpul baru. Tali itu tidak pernah dilepas lagi.
