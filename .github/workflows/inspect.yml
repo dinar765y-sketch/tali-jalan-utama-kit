@@ -1,0 +1,21 @@
+name: inspect-kit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List zip and contents
+        run: |
+          ls -la
+          unzip -l tali-referensi-kit.zip
+          mkdir -p /tmp/kit && unzip -o tali-referensi-kit.zip -d /tmp/kit
+          echo '--- TREE ---'
+          find /tmp/kit -type f | sort
+          echo '--- SIZES ---'
+          find /tmp/kit -type f -exec ls -lh {} \;
+          echo '--- TEXT FILES ---'
+          find /tmp/kit -type f \( -name '*.yml' -o -name '*.yaml' -o -name '*.md' -o -name '*.txt' -o -name '*.py' -o -name '*.json' \) -exec sh -c 'echo "===== $1 ====="; cat "$1"' _ {} \;
